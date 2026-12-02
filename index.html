@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tacit in One Page — private assets on Bitcoin, proven on Ethereum</title>
+<meta name="description" content="A one-page field guide to Tacit: confidential assets issued on Bitcoin in Taproot envelopes, an immutable proof-gated pool on Ethereum, SP1 reflection with no bridge signers, the Tacit chain zk-rollup, and TAC. What is hidden, what is public, and what you trust.">
+<meta property="og:title" content="Tacit in One Page — private assets, proven in public">
+<meta property="og:description" content="Bitcoin metaprotocol → SP1 reflection → Ethereum confidential pool → Tacit chain. What is hidden, what is public, what you trust. Built for POIDH bounty #1578 (on-chain 592).">
+<meta property="og:image" content="https://matrixneoaiagent.github.io/tacit-in-one-page/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://matrixneoaiagent.github.io/tacit-in-one-page/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://matrixneoaiagent.github.io/tacit-in-one-page/og.png">
+<link rel="canonical" href="https://matrixneoaiagent.github.io/tacit-in-one-page/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0c0f'/%3E%3Cpath d='M16 20h32M32 20v26' stroke='%236ee7b7' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0a0c0f; --bg2:#0d1116; --panel:#11161c; --panel2:#151b22;
+  --ink:#ece9e1; --muted:#98a2ad; --faint:#6b7580;
+  --line:#232b34; --line2:#2e3843;
+  --mint:#6ee7b7; --mint-dim:#2a5c4b; --mint-bg:#0d2a22;
+  --amber:#f5b45c; --amber-dim:#5c4526; --amber-bg:#2a1e0d;
+  --violet:#b3a8ff; --violet-dim:#3f3a63; --violet-bg:#191631;
+  --red:#ff9c80; --red-bg:#2c1611;
+  --serif:ui-serif,Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --max:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:
+    radial-gradient(900px 500px at 12% -8%,rgba(110,231,183,.07),transparent 60%),
+    radial-gradient(800px 480px at 92% 4%,rgba(179,168,255,.06),transparent 60%),
+    var(--bg);
+  color:var(--ink);font:16px/1.62 var(--sans);
+}
+::selection{background:rgba(110,231,183,.25)}
+a{color:var(--mint);text-decoration:none;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.small{font-size:.82rem}
+.tiny{font-size:.72rem}
+.nowrap{white-space:nowrap}
+.skip{position:absolute;left:-9999px;top:0;background:var(--mint);color:#041;padding:8px 12px;z-index:99}
+.skip:focus{left:8px;top:8px}
+
+/* progress + header */
+#bar{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--mint),var(--violet));z-index:60}
+header.top{position:sticky;top:0;z-index:50;background:rgba(10,12,15,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topin{display:flex;align-items:center;gap:18px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.brand svg{width:22px;height:22px;flex:none}
+.brand b{color:var(--mint);font-weight:600}
+nav.toc{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav.toc::-webkit-scrollbar{display:none}
+nav.toc a{font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;color:var(--muted);padding:6px 8px;border-radius:6px;white-space:nowrap}
+nav.toc a:hover{color:var(--ink);background:var(--panel);text-decoration:none}
+nav.toc a.on{color:var(--mint)}
+.badge{font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;color:var(--amber);border:1px solid var(--amber-dim);background:rgba(245,180,92,.07);border-radius:999px;padding:4px 9px;white-space:nowrap}
+
+/* hero */
+.hero{padding-top:74px;padding-bottom:30px;position:relative}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mint);margin:0 0 18px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--mint);display:inline-block}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.7rem,7.4vw,5.4rem);line-height:.98;letter-spacing:-.035em;margin:0 0 22px;max-width:15ch}
+h1 em{font-style:italic;color:var(--mint)}
+.lede{font-size:clamp(1.02rem,2.1vw,1.22rem);line-height:1.6;color:var(--muted);max-width:72ch;margin:0 0 28px}
+.lede strong{color:var(--ink);font-weight:500}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:34px 0 0}
+.fact{background:var(--bg2);padding:15px 16px}
+.fact b{display:block;font-family:var(--serif);font-size:1.5rem;font-weight:400;letter-spacing:-.02em;line-height:1.1}
+.fact span{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.fact:nth-child(1) b{color:var(--mint)} .fact:nth-child(2) b{color:var(--amber)} .fact:nth-child(3) b{color:var(--violet)} .fact:nth-child(4) b{color:var(--ink)}
+.hero-note{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:18px;font-family:var(--mono);font-size:.68rem;color:var(--faint);letter-spacing:.03em}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--mint);display:inline-block;margin-right:6px;vertical-align:1px}
+
+/* sections */
+section{padding:54px 0 8px;scroll-margin-top:74px}
+.sec-head{display:grid;grid-template-columns:88px 1fr;gap:18px;align-items:baseline;border-top:1px solid var(--line);padding-top:18px;margin-bottom:26px}
+.sec-num{font-family:var(--mono);font-size:.72rem;color:var(--mint);letter-spacing:.12em}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.75rem,3.6vw,2.55rem);line-height:1.08;letter-spacing:-.025em;margin:0 0 8px}
+.sec-sub{color:var(--muted);max-width:74ch;margin:0;font-size:.98rem}
+h3{font-family:var(--sans);font-weight:600;font-size:1rem;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0 0 12px}
+.lead{font-size:1.05rem;color:var(--muted)}
+.lead strong{color:var(--ink);font-weight:500}
+
+/* cards + grids */
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:12px;padding:18px}
+.card p:last-child{margin-bottom:0}
+.card .k{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.card.btc{border-top:2px solid var(--amber)} .card.eth{border-top:2px solid var(--violet)} .card.zk{border-top:2px solid var(--mint)}
+.card h3{display:flex;align-items:center;gap:8px}
+.pill{display:inline-block;font-family:var(--mono);font-size:.62rem;letter-spacing:.04em;padding:2px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);vertical-align:1px}
+.pill.m{color:var(--mint);border-color:var(--mint-dim);background:rgba(110,231,183,.06)}
+.pill.a{color:var(--amber);border-color:var(--amber-dim);background:rgba(245,180,92,.06)}
+.pill.v{color:var(--violet);border-color:var(--violet-dim);background:rgba(179,168,255,.06)}
+.src{font-family:var(--mono);font-size:.6rem;color:var(--faint);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:2px;vertical-align:2px}
+.src:hover{color:var(--mint);border-color:var(--mint-dim);text-decoration:none}
+
+/* the four-step strip */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line)}
+.step{background:var(--bg2);padding:18px 16px 16px;position:relative}
+.step+.step{border-left:1px solid var(--line)}
+.step .n{font-family:var(--mono);font-size:.68rem;color:var(--faint);letter-spacing:.1em}
+.step b{display:block;font-family:var(--serif);font-weight:400;font-size:1.18rem;margin:7px 0 6px;letter-spacing:-.01em}
+.step p{font-size:.86rem;color:var(--muted);margin:0}
+.step .t{position:absolute;top:18px;right:14px;font-family:var(--mono);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase}
+.step:nth-child(1) .t{color:var(--amber)} .step:nth-child(2) .t{color:var(--mint)} .step:nth-child(3) .t{color:var(--violet)} .step:nth-child(4) .t{color:var(--mint)}
+
+/* diagram */
+.figure{border:1px solid var(--line);border-radius:14px;background:
+  linear-gradient(180deg,rgba(255,255,255,.018),transparent 40%),var(--bg2);padding:14px;margin:16px 0 10px;overflow:hidden}
+.figure svg{display:block;width:100%;height:auto}
+.figcap{font-size:.78rem;color:var(--muted);margin:10px 4px 2px;line-height:1.5}
+.figcap b{color:var(--ink);font-weight:500}
+.mobile-flow{display:none}
+
+/* path timeline */
+.path{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:6px}
+.pstep{position:relative;padding:16px 14px 14px;border:1px solid var(--line);border-radius:11px;background:var(--bg2)}
+.pstep::after{content:"";position:absolute;top:26px;right:-11px;width:10px;height:1px;background:var(--line2)}
+.pstep:last-child::after{display:none}
+.pstep .n{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;color:var(--mint)}
+.pstep b{display:block;font-family:var(--serif);font-size:1.02rem;font-weight:400;margin:4px 0 5px}
+.pstep p{font-size:.78rem;line-height:1.48;color:var(--muted);margin:0}
+.pstep .where{font-family:var(--mono);font-size:.58rem;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin-top:9px;display:block}
+
+/* privacy split */
+.lens{display:flex;gap:8px;align-items:center;margin:0 0 16px;flex-wrap:wrap}
+.lens button{font-family:var(--mono);font-size:.68rem;letter-spacing:.03em;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+.lens button:hover{color:var(--ink);border-color:var(--line2)}
+.lens button[aria-pressed="true"]{color:#08120e;background:var(--mint);border-color:var(--mint);font-weight:700}
+.privacy{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pcol{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg2)}
+.pcol h3{font-family:var(--serif);font-weight:400;font-size:1.35rem;letter-spacing:-.01em;margin-bottom:4px}
+.pcol.hidden-col{border-top:2px solid var(--mint)} .pcol.public-col{border-top:2px solid var(--red)}
+.pcol .tagline{font-family:var(--mono);font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+ul.list{list-style:none;padding:0;margin:0}
+ul.list li{position:relative;padding:8px 0 8px 20px;border-top:1px solid var(--line);font-size:.88rem;line-height:1.5}
+ul.list li:first-child{border-top:0;padding-top:0}
+ul.list li::before{content:"";position:absolute;left:0;top:16px;width:7px;height:7px;border-radius:2px;background:var(--line2)}
+ul.list li:first-child::before{top:8px}
+.hidden-col ul.list li::before{background:var(--mint)}
+.public-col ul.list li::before{background:var(--red)}
+ul.list li b{font-weight:600}
+.privacy.observer .pcol{border-color:var(--line)}
+.privacy.observer .pcol.hidden-col{opacity:.32;filter:saturate(.2)}
+.privacy.observer .pcol.public-col{box-shadow:0 0 0 1px var(--red),0 0 30px rgba(255,156,128,.07)}
+.observer-note{display:none;margin:12px 0 0;padding:12px 14px;border:1px solid var(--red-bg);background:rgba(255,156,128,.05);border-radius:10px;font-size:.84rem;color:var(--muted)}
+.privacy.observer + .observer-note{display:block}
+
+/* trust table */
+.tbl{width:100%;border-collapse:collapse;font-size:.88rem;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;padding:11px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--muted)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{color:var(--ink);font-weight:500;white-space:nowrap}
+.tbl td b{color:var(--ink);font-weight:500}
+.tbl .yes{color:var(--mint)} .tbl .no{color:var(--red)}
+
+/* token panel */
+.token{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.token-main{background:linear-gradient(150deg,rgba(245,180,92,.09),rgba(110,231,183,.04) 55%,transparent),var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.token-main .big{font-family:var(--serif);font-size:clamp(2.1rem,5vw,3.4rem);line-height:1;letter-spacing:-.03em;margin:4px 0 2px}
+.token-main .big span{color:var(--amber)}
+.token-main .sub{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.token-facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tf{background:var(--bg2);padding:14px}
+.tf b{display:block;font-size:.95rem;font-weight:600;margin-bottom:2px}
+.tf span{font-family:var(--mono);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.addr{display:flex;align-items:center;gap:8px;margin:7px 0;font-family:var(--mono);font-size:.72rem;color:var(--muted);flex-wrap:wrap}
+.addr code{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 7px;overflow-wrap:anywhere}
+.copy{font-family:var(--mono);font-size:.6rem;color:var(--faint);border:1px solid var(--line);border-radius:5px;background:transparent;padding:3px 6px;cursor:pointer}
+.copy:hover{color:var(--mint);border-color:var(--mint-dim)}
+.copy.ok{color:var(--mint);border-color:var(--mint)}
+
+/* limits */
+.limit{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:15px 0;border-top:1px solid var(--line)}
+.limit:first-child{border-top:0}
+.limit .i{font-family:var(--mono);font-size:.66rem;color:var(--amber);border:1px solid var(--amber-dim);border-radius:6px;height:24px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.limit h3{font-size:.94rem;margin-bottom:3px}
+.limit p{font-size:.86rem;color:var(--muted);margin:0}
+
+/* sources */
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.srow{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:.82rem}
+.srow .id{font-family:var(--mono);font-size:.64rem;color:var(--mint)}
+.srow a{color:var(--ink);font-weight:500}
+.srow p{color:var(--muted);margin:2px 0 0;font-size:.78rem;line-height:1.45}
+.srow .u{font-family:var(--mono);font-size:.62rem;color:var(--faint);overflow-wrap:anywhere}
+
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:64px;padding:34px 0 44px;color:var(--muted);font-size:.84rem}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}
+.foot h4{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 9px;font-weight:500}
+.foot a{display:block;margin:4px 0;color:var(--muted)}
+.foot a:hover{color:var(--mint)}
+.foot .brand{font-size:.8rem;margin-bottom:8px}
+.foot .brand b{color:var(--mint)}
+.legal{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:.72rem;color:var(--faint);line-height:1.6}
+
+@media(max-width:960px){
+  .facts{grid-template-columns:repeat(2,1fr)}
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .path{grid-template-columns:1fr 1fr;gap:10px}
+  .pstep::after{display:none}
+  .token{grid-template-columns:1fr}
+  .sources{grid-template-columns:1fr}
+  nav.toc{display:none}
+}
+@media(max-width:720px){
+  .wrap{padding:0 18px}
+  .hero{padding-top:48px;padding-bottom:20px}
+  .sec-head{grid-template-columns:1fr;gap:4px}
+  .g2,.g3,.g4,.steps,.privacy,.foot{grid-template-columns:1fr}
+  .step+.step{border-left:0;border-top:1px solid var(--line)}
+  .figure{padding:8px}
+  .figure .desktop-diagram{display:none}
+  .mobile-flow{display:grid;gap:8px}
+  .mflow{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg2)}
+  .mflow .t{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+  .mflow b{display:block;font-family:var(--serif);font-weight:400;font-size:1.02rem;margin:2px 0}
+  .mflow p{font-size:.8rem;color:var(--muted);margin:0}
+  .foot{gap:20px}
+  .token-facts{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="bar" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap topin">
+    <a class="brand" href="#top" aria-label="Tacit in one page, top">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="none" stroke="#2e3843"/><path d="M16 20h32M32 20v26" stroke="#6ee7b7" stroke-width="6" stroke-linecap="round"/></svg>
+      <span>tacit<b>.</b>one</span>
+    </a>
+    <nav class="toc" aria-label="Sections">
+      <a href="#short">60 seconds</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#note">Follow a note</a>
+      <a href="#privacy">Private vs public</a>
+      <a href="#tac">TAC</a>
+      <a href="#limits">Limits</a>
+      <a href="#sources">Sources</a>
+    </nav>
+    <span class="badge"><a href="https://poidh.xyz/base/bounty/1578" style="color:inherit;text-decoration:none">POIDH #1578 · on-chain 592</a></span>
+  </div>
+</header>
+
+<main id="main">
+<div id="top" class="wrap hero">
+  <p class="eyebrow">Confidential assets on Bitcoin · proven on Ethereum</p>
+  <h1>Private money,<br><em>proven</em> in public.</h1>
+  <p class="lede">Tacit issues and moves assets <strong>directly on Bitcoin</strong> inside Taproot envelopes, hides amounts with Pedersen commitments and range proofs, and carries the same confidential notes into an <strong>immutable pool on Ethereum</strong> through SP1 zero-knowledge proofs. No multisig, no federation, no bridge signers. A separate <strong>zk-rollup</strong> makes TAC payments private.</p>
+  <div class="facts">
+    <div class="fact"><b>3</b><span>ledgers, one note</span></div>
+    <div class="fact"><b>0</b><span>bridge signers</span></div>
+    <div class="fact"><b>21M</b><span>TAC, fixed forever</span></div>
+    <div class="fact"><b>SP1</b><span>proofs both directions</span></div>
+  </div>
+  <div class="hero-note">
+    <span><span class="dot"></span>Live on Ethereum mainnet since 2026-09-18</span>
+    <span>Built for POIDH bounty <a href="https://poidh.xyz/base/bounty/1578">#1578</a></span>
+    <span class="mono">read time ≈ 9 min</span>
+  </div>
+</div>
+
+<!-- 01 -->
+<section id="short" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">01 / 07</div>
+    <div>
+      <h2>The whole idea in sixty seconds</h2>
+      <p class="sec-sub">Four moves. Bitcoin holds the assets and the truth; Ethereum gives them a private, programmable home; proofs — not custodians — carry state between them.</p>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><span class="n">01</span><span class="t">Bitcoin</span><b>Issue &amp; transfer</b><p>Assets live in Taproot envelopes. Amounts are sealed in Pedersen commitments; a kernel signature proves value is conserved. Any indexer running the spec reaches the same state.</p></div>
+    <div class="step"><span class="n">02</span><span class="t">Reflection</span><b>Prove across</b><p>A full proof-of-work header relay feeds an SP1 guest that folds envelopes into roots. The Ethereum pool accepts them after 24 confirmations. No attestor set signs anything.</p></div>
+    <div class="step"><span class="n">03</span><span class="t">Ethereum</span><b>Use privately</b><p>The same note enters an immutable pool. Transfer, swap, lend, borrow, farm or pay by stealth. Every state change is one SP1 proof verified against a pinned key.</p></div>
+    <div class="step"><span class="n">04</span><span class="t">Tacit chain</span><b>Pay in TAC</b><p>A zk-rollup settled on Ethereum: payments are proved on your device, blocks are proved once in SP1, and data stays on Ethereum. Public at the edges, private inside.</p></div>
+  </div>
+
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card">
+      <div class="k">The core trick</div>
+      <h3>One commitment, two chains</h3>
+      <p class="small muted">The note is the <em>same</em> secp256k1 Pedersen commitment on Bitcoin and Ethereum. Reflection reconciles two independently derivable ledgers; it is not a custody bridge holding your coins. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#1-overview">SPEC §1</a></p>
+    </div>
+    <div class="card">
+      <div class="k">Why it matters</div>
+      <h3>Privacy with an audit trail</h3>
+      <p class="small muted">Amounts and note ownership are hidden, but validity is checked from public data. You can rebuild every balance from your key and chain data — no server, indexer or explorer required. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#9-recovery">SPEC §9</a></p>
+    </div>
+    <div class="card">
+      <div class="k">The honest part</div>
+      <h3>Private inside, public at the edges</h3>
+      <p class="small muted">Bitcoin addresses, asset IDs, AMM reserves and the pool's deposit/withdrawal boundary stay public. Tacit narrows what observers learn; it does not make everything invisible. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#11-security-properties-and-limits">SPEC §11</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="architecture" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">02 / 07</div>
+    <div>
+      <h2>Three ledgers, one architecture</h2>
+      <p class="sec-sub">Bitcoin is the asset layer. Ethereum is the confidential execution layer. The Tacit chain is a rollup for private TAC payments. Reflection is the proof layer that keeps them consistent.</p>
+    </div>
+  </div>
+
+  <figure class="figure">
+    <svg class="desktop-diagram" viewBox="0 0 1120 610" role="img" aria-labelledby="dtitle ddesc">
+      <title id="dtitle">Tacit architecture</title>
+      <desc id="ddesc">Bitcoin L1 holds Taproot envelopes, indexers, cBTC locks and a Bitcoin-native AMM. SP1 reflection moves state both ways. Ethereum L1 holds the immutable ConfidentialPool with note tree, nullifiers and settle(SP1 proof), plus AMM, CDP and farms. The Tacit chain is a zk-rollup settled on Ethereum through TacitBlocks and TacitSeats.</desc>
+      <defs>
+        <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6ee7b7"/></marker>
+        <marker id="av" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3a8ff"/></marker>
+        <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f5b45c"/></marker>
+        <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#1a2129" stroke-width="1"/></pattern>
+      </defs>
+      <rect x="0" y="0" width="1120" height="610" fill="url(#grid)" opacity=".55"/>
+
+      <!-- Bitcoin -->
+      <rect x="26" y="52" width="304" height="470" rx="14" fill="#10151a" stroke="#3a2f22"/>
+      <text x="46" y="82" font-family="ui-monospace,monospace" font-size="11" letter-spacing="2" fill="#f5b45c">BITCOIN L1</text>
+      <text x="46" y="104" font-family="ui-serif,Georgia,serif" font-size="20" fill="#ece9e1">The asset layer</text>
+      <rect x="46" y="124" width="264" height="66" rx="9" fill="#17130c" stroke="#4a3a22"/>
+      <text x="60" y="146" font-size="12.5" fill="#ece9e1" font-weight="600">Taproot envelopes</text>
+      <text x="60" y="164" font-size="11" fill="#98a2ad">issue · transfer · trade · bridge</text>
+      <text x="60" y="179" font-size="11" fill="#98a2ad">script-path witness, not a soft fork</text>
+      <rect x="46" y="200" width="264" height="66" rx="9" fill="#17130c" stroke="#4a3a22"/>
+      <text x="60" y="222" font-size="12.5" fill="#ece9e1" font-weight="600">Confidential amounts</text>
+      <text x="60" y="240" font-size="11" fill="#98a2ad">Pedersen commitments</text>
+      <text x="60" y="255" font-size="11" fill="#98a2ad">Bulletproofs+ · kernel signatures</text>
+      <rect x="46" y="276" width="264" height="66" rx="9" fill="#17130c" stroke="#4a3a22"/>
+      <text x="60" y="298" font-size="12.5" fill="#ece9e1" font-weight="600">Indexer-validated state</text>
+      <text x="60" y="316" font-size="11" fill="#98a2ad">every indexer reaches the same state</text>
+      <text x="60" y="331" font-size="11" fill="#98a2ad">from the chain and SPEC alone</text>
+      <rect x="46" y="352" width="264" height="66" rx="9" fill="#17130c" stroke="#4a3a22"/>
+      <text x="60" y="374" font-size="12.5" fill="#ece9e1" font-weight="600">Markets &amp; BTC locks</text>
+      <text x="60" y="392" font-size="11" fill="#98a2ad">atomic offers · native AMM · farms</text>
+      <text x="60" y="407" font-size="11" fill="#98a2ad">self-custody cBTC locks</text>
+      <rect x="46" y="428" width="264" height="74" rx="9" fill="#0d2a22" stroke="#2a5c4b"/>
+      <text x="60" y="450" font-size="12.5" fill="#6ee7b7" font-weight="600">TAC, born on Bitcoin</text>
+      <text x="60" y="468" font-size="11" fill="#98a2ad">T_CETCH · zero mint authority</text>
+      <text x="60" y="483" font-size="11" fill="#98a2ad">21,000,000 fixed · height 948,242</text>
+
+      <!-- reflection -->
+      <rect x="372" y="52" width="212" height="470" rx="14" fill="#0d1a16" stroke="#2a5c4b"/>
+      <text x="390" y="82" font-family="ui-monospace,monospace" font-size="11" letter-spacing="2" fill="#6ee7b7">REFLECTION</text>
+      <text x="390" y="104" font-family="ui-serif,Georgia,serif" font-size="20" fill="#ece9e1">Proof, not trust</text>
+      <text x="390" y="126" font-size="11" fill="#98a2ad">SP1 programs, pinned by</text>
+      <text x="390" y="141" font-size="11" fill="#98a2ad">ELF hash to immutable keys.</text>
+
+      <rect x="388" y="160" width="180" height="78" rx="8" fill="#101d18" stroke="#2a5c4b"/>
+      <text x="400" y="181" font-size="11.5" fill="#6ee7b7" font-weight="600">Bitcoin → Ethereum</text>
+      <text x="400" y="198" font-size="10.5" fill="#98a2ad">full PoW header relay</text>
+      <text x="400" y="213" font-size="10.5" fill="#98a2ad">guest folds envelopes</text>
+      <text x="400" y="228" font-size="10.5" fill="#98a2ad">pool accepts after 24 conf</text>
+
+      <rect x="388" y="250" width="180" height="78" rx="8" fill="#101d18" stroke="#2a5c4b"/>
+      <text x="400" y="271" font-size="11.5" fill="#6ee7b7" font-weight="600">Ethereum → Bitcoin</text>
+      <text x="400" y="288" font-size="10.5" fill="#98a2ad">sp1-helios light client</text>
+      <text x="400" y="303" font-size="10.5" fill="#98a2ad">proves pool storage</text>
+      <text x="400" y="318" font-size="10.5" fill="#98a2ad">Bitcoin guest verifies it</text>
+
+      <rect x="388" y="340" width="180" height="78" rx="8" fill="#101d18" stroke="#2a5c4b"/>
+      <text x="400" y="361" font-size="11.5" fill="#6ee7b7" font-weight="600">Same note, both sides</text>
+      <text x="400" y="378" font-size="10.5" fill="#98a2ad">secp256k1 Pedersen</text>
+      <text x="400" y="393" font-size="10.5" fill="#98a2ad">commitment is identical</text>
+      <text x="400" y="408" font-size="10.5" fill="#98a2ad">one commitment scheme</text>
+
+      <rect x="388" y="430" width="180" height="72" rx="8" fill="#17130c" stroke="#5c4526"/>
+      <text x="400" y="451" font-size="11.5" fill="#f5b45c" font-weight="600">No signers</text>
+      <text x="400" y="468" font-size="10.5" fill="#98a2ad">no multisig</text>
+      <text x="400" y="483" font-size="10.5" fill="#98a2ad">no federation · no attestors</text>
+
+      <!-- arrows: reach the reflection boxes, do not cross them -->
+      <line x1="330" y1="199" x2="384" y2="199" stroke="#6ee7b7" stroke-width="2" marker-end="url(#am)"/>
+      <line x1="572" y1="199" x2="756" y2="199" stroke="#6ee7b7" stroke-width="2" marker-end="url(#am)"/>
+      <line x1="756" y1="289" x2="576" y2="289" stroke="#6ee7b7" stroke-width="2" marker-end="url(#am)"/>
+      <line x1="384" y1="289" x2="336" y2="289" stroke="#6ee7b7" stroke-width="2" marker-end="url(#am)"/>
+
+      <!-- Ethereum -->
+      <rect x="762" y="52" width="332" height="310" rx="14" fill="#13111f" stroke="#3f3a63"/>
+      <text x="782" y="82" font-family="ui-monospace,monospace" font-size="11" letter-spacing="2" fill="#b3a8ff">ETHEREUM L1</text>
+      <text x="782" y="104" font-family="ui-serif,Georgia,serif" font-size="20" fill="#ece9e1">The private execution layer</text>
+      <rect x="782" y="122" width="292" height="102" rx="9" fill="#181530" stroke="#3f3a63"/>
+      <text x="796" y="144" font-size="12.5" fill="#ece9e1" font-weight="600">ConfidentialPool — immutable</text>
+      <text x="796" y="162" font-size="11" fill="#98a2ad">Merkle tree of confidential notes</text>
+      <text x="796" y="177" font-size="11" fill="#98a2ad">nullifiers stop double spends</text>
+      <text x="796" y="192" font-size="11" fill="#98a2ad">settle(SP1 proof) · no proxy</text>
+      <text x="796" y="207" font-size="11" fill="#98a2ad">no upgrade key · no pause</text>
+      <rect x="782" y="234" width="292" height="112" rx="9" fill="#181530" stroke="#3f3a63"/>
+      <text x="796" y="256" font-size="12.5" fill="#ece9e1" font-weight="600">Private DeFi, one pool</text>
+      <text x="796" y="274" font-size="11" fill="#98a2ad">wrap · private transfer · AMM swaps</text>
+      <text x="796" y="289" font-size="11" fill="#98a2ad">liquidity · OTC · stealth pay</text>
+      <text x="796" y="304" font-size="11" fill="#98a2ad">cUSD CDP · cBTC mint · farms</text>
+      <text x="796" y="319" font-size="11" fill="#98a2ad">gasless relaying, fee bound in proof</text>
+
+      <!-- Tacit chain -->
+      <rect x="762" y="382" width="332" height="140" rx="14" fill="#0d1a16" stroke="#2a5c4b"/>
+      <text x="782" y="408" font-family="ui-monospace,monospace" font-size="11" letter-spacing="2" fill="#6ee7b7">TACIT CHAIN</text>
+      <text x="782" y="429" font-family="ui-serif,Georgia,serif" font-size="18" fill="#ece9e1">A zk-rollup for private TAC</text>
+      <text x="782" y="449" font-size="10.8" fill="#98a2ad">Halo2 payment proof on your device</text>
+      <text x="782" y="464" font-size="10.8" fill="#98a2ad">one SP1 proof per block → Groth16 on Ethereum</text>
+      <text x="782" y="479" font-size="10.8" fill="#98a2ad">TacitBlocks + TacitSeats · no owner</text>
+      <text x="782" y="494" font-size="10.8" fill="#98a2ad">10-min slots · 1,000 TAC seat · forced queue</text>
+      <text x="782" y="509" font-size="10.8" fill="#98a2ad">data on Ethereum · rebuild from chain alone</text>
+
+      <line x1="928" y1="362" x2="928" y2="378" stroke="#b3a8ff" stroke-width="2" marker-end="url(#av)"/>
+      <text x="944" y="376" font-size="10" fill="#98a2ad">settles on Ethereum</text>
+
+      <text x="26" y="566" font-family="ui-monospace,monospace" font-size="10" fill="#6b7580">SOURCE: SPEC §1–§6, docs/TACIT-BLOCKS.md, docs/DEPLOYMENTS.md · addresses and links on this page</text>
+      <text x="26" y="586" font-family="ui-monospace,monospace" font-size="10" fill="#6b7580">ARROWS ARE PROOF RELATIONS, NOT CUSTODY. VALUE MOVES ONLY WHEN A PROOF VERIFIES.</text>
+    </svg>
+
+    <div class="mobile-flow" aria-label="Architecture, stacked">
+      <div class="mflow"><span class="t">Bitcoin L1 · asset layer</span><b>Taproot envelopes</b><p>Issue, transfer and trade. Amounts are Pedersen commitments; kernel signatures prove conservation; indexers derive state from the chain.</p></div>
+      <div class="mflow"><span class="t">Reflection · proof layer</span><b>SP1, both directions</b><p>Full PoW header relay feeds an SP1 guest (24 confirmations). A light-client guest proves pool storage back to Bitcoin. No signers.</p></div>
+      <div class="mflow"><span class="t">Ethereum L1 · execution layer</span><b>Immutable confidential pool</b><p>Note tree, nullifiers, one SP1 proof per state change. Private transfer, swaps, cUSD, cBTC, farms, stealth pay and gasless relaying.</p></div>
+      <div class="mflow"><span class="t">Tacit chain · payments</span><b>Private TAC rollup</b><p>Device-side Halo2 proofs, one SP1 block proof checked on Ethereum, data stored there, no owner or upgrade key.</p></div>
+    </div>
+    <figcaption class="figcap"><b>Read the flow.</b> Bitcoin decides what assets exist. Reflection proves Bitcoin's state to Ethereum and Ethereum's state back to Bitcoin. The pool executes privately. The Tacit chain is a fourth proof system for TAC payments, settling into Ethereum. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#1-overview">SPEC §1</a> <a class="src" href="https://github.com/src-company/tacit/blob/main/docs/TACIT-BLOCKS.md">TACIT-BLOCKS</a></figcaption>
+  </figure>
+
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card btc"><div class="k">Layer 1</div><h3>Bitcoin metaprotocol <span class="pill a">public chain</span></h3><p class="small muted">Tacit ops are envelopes in Taproot script-path witnesses. Bitcoin nodes do not interpret them; an indexer running the spec does. That is the Ordinals/Runes pattern, applied to confidential assets. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#31-envelope">§3.1</a></p></div>
+    <div class="card eth"><div class="k">Layer 2</div><h3>Ethereum pool <span class="pill v">immutable</span></h3><p class="small muted">One contract holds a Merkle tree of notes. Every state change is one SP1 proof verified on-chain against a pinned verifying key. No proxy, no pause, no admin key over escrow or exits. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#71-immutable-surface">§7.1</a></p></div>
+    <div class="card zk"><div class="k">Layer 3</div><h3>Reflection <span class="pill m">zero knowledge</span></h3><p class="small muted">Two SP1 guests prove each chain's state to the other. Bitcoin headers carry full proof-of-work; Ethereum uses sp1-helios. The note commitment is the same on both sides. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#6-reflection-and-the-bridge">§6</a></p></div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section id="note" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">03 / 07</div>
+    <div>
+      <h2>Follow one note</h2>
+      <p class="sec-sub">The mental model that makes the rest click: an asset is etched on Bitcoin, moves as a sealed note, is reflected by proof, is spent privately on Ethereum, and exits through a public boundary.</p>
+    </div>
+  </div>
+
+  <div class="path">
+    <div class="pstep"><span class="n">STEP 01</span><b>Etch</b><p>An issuer publishes an asset with <span class="mono">T_CETCH</span>. Supply can be hidden or fair-launched; the issuer may publish the opening so anyone can audit it. TAC used a zero mint authority.</p><span class="where">Bitcoin</span></div>
+    <div class="pstep"><span class="n">STEP 02</span><b>Seal &amp; send</b><p>A transfer is a Taproot envelope. The amount becomes a Pedersen commitment with a Bulletproofs+ range proof; a kernel signature proves inputs equal outputs plus fees.</p><span class="where">Bitcoin</span></div>
+    <div class="pstep"><span class="n">STEP 03</span><b>Reflect</b><p>Headers are relayed with full proof-of-work. An SP1 guest folds Tacit envelopes into roots; the pool accepts the state after 24 confirmations. The note keeps the same commitment.</p><span class="where">BTC → ETH</span></div>
+    <div class="pstep"><span class="n">STEP 04</span><b>Spend privately</b><p>The note enters the pool's Merkle tree. A spend publishes nullifiers and new commitments; an SP1 proof shows the op is valid without revealing which owned note it consumed (for owned notes).</p><span class="where">Ethereum</span></div>
+    <div class="pstep"><span class="n">STEP 05</span><b>Exit</b><p>Unwrap to any Ethereum address, or burn on Bitcoin and let reflection re-mint it. The exit amount and destination are public; the history inside the pool is not.</p><span class="where">Public edge</span></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="k">The fast lane</div>
+    <h3>Spend a Bitcoin note on Ethereum without a bridge burn</h3>
+    <p class="small muted" style="max-width:90ch">A reflected Bitcoin note can be bound to the pool (<span class="mono">T_CXFER_BOUND</span>) and spent directly on Ethereum. The proof shows the note is not already spent on Bitcoin; reflection later retires it there, so it cannot be spent twice. Two live mainnet examples are linked in the repository README. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#63-two-ways-bitcoin-value-reaches-ethereum">§6.3</a> <a class="src" href="https://github.com/src-company/tacit#what-it-does">README</a></p>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="privacy" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">04 / 07</div>
+    <div>
+      <h2>What is hidden, what is public</h2>
+      <p class="sec-sub">Tacit is not a claim that everything disappears. It is a precise boundary. The design hides amounts and ownership inside the systems; it leaves the edges and the market structure observable.</p>
+    </div>
+  </div>
+
+  <div class="lens" role="group" aria-label="Privacy lens">
+    <button id="lensAll" aria-pressed="true">Show the full model</button>
+    <button id="lensObs" aria-pressed="false">Show what an observer sees</button>
+  </div>
+
+  <div class="privacy" id="privacyGrid">
+    <div class="pcol hidden-col">
+      <h3>Hidden</h3>
+      <div class="tagline">Sealed by commitments and proofs</div>
+      <ul class="list">
+        <li><b>Amounts</b> on Bitcoin and in the pool. Commitments hide them; range proofs keep them valid.</li>
+        <li><b>Which owned note a pool spend consumes.</b> Nullifiers mark it spent without naming the note.</li>
+        <li><b>Stealth recipients.</b> A one-time key lets the recipient claim; the sender can refund if unclaimed.</li>
+        <li><b>Trade sizes</b> in prover-blind batches (<span class="mono">OP_SWAP_BLIND</span> / <span class="mono">T_SWAP_BATCH</span>) — even from the SP1 prover.</li>
+        <li><b>Who paid whom</b> inside the Tacit chain. Blocks reveal that notes were created, not their owners or values.</li>
+      </ul>
+    </div>
+    <div class="pcol public-col">
+      <h3>Public</h3>
+      <div class="tagline">Visible on-chain, by design</div>
+      <ul class="list">
+        <li><b>Bitcoin addresses and the transaction graph.</b> The envelope is in a normal Bitcoin transaction.</li>
+        <li><b>Asset IDs</b> on Bitcoin transfers in v1. The asset is public even when the amount is not.</li>
+        <li><b>The pool's deposit and withdrawal boundary.</b> Entry and exit amounts and destinations.</li>
+        <li><b>AMM reserves</b> and their changes; <b>CDP position amounts</b> (though not the owner).</li>
+        <li><b>Burn amounts</b> and the fact that a block landed, when, and how many notes it made.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="observer-note" id="obsNote"><b>Observer view:</b> this is roughly what an outsider can assemble without breaking a proof. They see the public edges, the market state and timing — not the amounts or the ownership inside. Linkability at the edges is the main privacy cost, so avoid shielding and withdrawing identical amounts back-to-back.</p>
+
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card">
+      <div class="k">The nuance people miss</div>
+      <h3>Who sees the witness?</h3>
+      <p class="small muted">Whoever proves a batch sees its witness. Proving locally keeps it on one device end to end; <span class="mono">OP_SWAP_BLIND</span> keeps trade sizes out of the prover's witness, though the batcher still sees them. Privacy is a property of <em>where</em> the proof runs, not only of the cryptography. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#11-security-properties-and-limits">§11</a></p>
+    </div>
+    <div class="card">
+      <div class="k">The edge problem</div>
+      <h3>Shield and withdraw are public</h3>
+      <p class="small muted">If you shield 1.000 TAC and withdraw 1.000 TAC soon after, the amounts can be linked. The Tacit chain docs say this plainly: wait, and use different amounts. Tacit's privacy is strongest <em>inside</em> the systems, not at their borders. <a class="src" href="https://tacit.finance/docs/chain/#public">Chain docs</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section id="defi" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">05 / 07</div>
+    <div>
+      <h2>Private DeFi, concretely</h2>
+      <p class="sec-sub">Not just private transfers. The pool carries the same note into swaps, credit, farms and payments — with the option to relay any operation without holding ETH.</p>
+    </div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card eth"><div class="k">Move</div><h3>Private send</h3><p class="small muted">Wrap ETH or an ERC-20 into a note, transfer it, unwrap to any address. The pool sees a valid proof, not the link between sender and recipient.</p></div>
+    <div class="card eth"><div class="k">Trade</div><h3>Confidential AMM</h3><p class="small muted">Swaps, routes over up to four pools, uniform-price batch clearing and liquidity. Public and private swaps share one set of reserves. <a class="src" href="https://github.com/src-company/tacit/blob/main/docs/AMM.md">AMM</a></p></div>
+    <div class="card eth"><div class="k">Credit</div><h3>Borrow cUSD</h3><p class="small muted">Mint cUSD as CDP debt against cBTC collateral at 150% mint / 130% liquidation thresholds. Positions are public; owners stay unlinkable. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#57-cdp-cusd-and-cbtc">§5.7</a></p></div>
+    <div class="card btc"><div class="k">Bitcoin</div><h3>Mint cBTC</h3><p class="small muted">Lock BTC in a self-custody Bitcoin output and mint fungible cBTC in the pool. Until covenants arrive, the lock posts 1.5× wstETH escrow. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#10-extensions-and-covenant-placeholders">§10</a></p></div>
+    <div class="card zk"><div class="k">Pay</div><h3>Stealth &amp; gasless</h3><p class="small muted">Pay by stealth with a one-time key, or relay any op without gas: the relayer's fee is bound inside the proof, so it cannot redirect or inflate the payment. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#54-fees-and-relaying">§5.4</a></p></div>
+    <div class="card zk"><div class="k">Earn</div><h3>Farms</h3><p class="small muted">LP positions in the confidential pool earn wTAC (a 1:1 TAC wrapper). Rewards are paid from a farm controller that can recover only its own treasury, less rewards owed. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#58-farms-and-locks">§5.8</a></p></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card">
+      <div class="k">The fourth ledger</div>
+      <h3>The Tacit chain, in one paragraph</h3>
+      <p class="small muted">A zk-rollup on Ethereum for private TAC. Your device proves each payment in Halo2; a leader puts it in a block; a prover runs the block program in SP1 and produces one Groth16 proof; <span class="mono">TacitBlocks</span> verifies it on Ethereum and stores the block's data. Ten-minute slots, 1,000 TAC to take a seat, and a forced queue on Ethereum so a payment cannot be censored forever. <a class="src" href="https://github.com/src-company/tacit/blob/main/docs/TACIT-BLOCKS.md">TACIT-BLOCKS</a></p>
+    </div>
+    <div class="card">
+      <div class="k">Why a rollup, not another pool</div>
+      <h3>Payments need cheap proofs</h3>
+      <p class="small muted">A general pool uses one SP1 program for many ops. A payment-only system can use a small fixed circuit: users prove their own spends in seconds, indexers verify locally, and relayers post for a fee paid inside the pool. That is the design behind Secret Sats, Tacit's Bitcoin-native shielded payment pool, and it is the same instinct behind the Tacit chain. <a class="src" href="https://github.com/src-company/tacit#secret-sats-special-purpose-pools">README</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section id="tac" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">06 / 07</div>
+    <div>
+      <h2>TAC: private money, born on Bitcoin</h2>
+      <p class="sec-sub">The native asset is not a sale token or a VC allocation. It was etched once on Bitcoin with no mint authority, bridged to Ethereum as an ERC-20, and made spendable privately on its own rollup.</p>
+    </div>
+  </div>
+
+  <div class="token">
+    <div class="token-main">
+      <div class="sub">Fixed supply · issued once · no sale</div>
+      <div class="big">21,000,000 <span>TAC</span></div>
+      <p class="small muted" style="margin-top:10px">TAC is the protocol's native asset: “Tacit Coin” on Bitcoin, “Tacit Token” as its Ethereum ERC-20. It was issued via <span class="mono">T_CETCH</span> with a zero mint authority, so the supply is fixed and untouched since genesis. The <span class="mono">(supply, blinding)</span> opening is published, so anyone can re-derive 21M from the chain alone. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#73-tac">§7.3</a></p>
+      <div class="addr"><span>ERC-20</span><code id="a1">0xA1313eb9f3A445606D9583bcAc3ebeB56a858279</code><button class="copy" data-copy="a1">copy</button></div>
+      <div class="addr"><span>Pool</span><code id="a2">0x000000000Ed1eabD231Be41d93b719056F7febFC</code><button class="copy" data-copy="a2">copy</button></div>
+      <div class="addr"><span>Chain</span><code id="a3">0x00000000000A9147fFd8d41D152d730cA5F84E6c</code><button class="copy" data-copy="a3">copy</button></div>
+    </div>
+    <div class="token-facts">
+      <div class="tf"><b>21,000,000</b><span>total supply, fixed</span></div>
+      <div class="tf"><b>0</b><span>mint authority since genesis</span></div>
+      <div class="tf"><b>948,242</b><span>Bitcoin genesis height</span></div>
+      <div class="tf"><b>2026-05-07</b><span>genesis date</span></div>
+      <div class="tf"><b>None</b><span>sale or VC allocation</span></div>
+      <div class="tf"><b>14,000+</b><span>wallets airdropped, both chains</span></div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card btc"><div class="k">cBTC</div><h3>Bitcoin, private on Ethereum</h3><p class="small muted">Minted against a self-custody Bitcoin lock. 1:1 with locked BTC, no custodian. Today the lock needs 1.5× wstETH escrow; covenants would remove that escrow. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#57-cdp-cusd-and-cbtc">§5.7</a></p></div>
+    <div class="card eth"><div class="k">cUSD</div><h3>A dollar backed by bitcoin</h3><p class="small muted">CDP debt against cBTC at 150% mint / 130% liquidation. No bitcoin is sold to borrow it; the loan is tied to the position, not to a name. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#57-cdp-cusd-and-cbtc">§5.7</a></p></div>
+    <div class="card zk"><div class="k">tETH / cETH</div><h3>One asset, two names</h3><p class="small muted">Native ETH wrapped into the pool is “cETH” on Ethereum and “tETH” on Bitcoin — the same shared asset ID, not a bridge or a swap. One note, read either way. <a class="src" href="https://github.com/src-company/tacit/blob/main/docs/DEPLOYMENTS.md#cbtc-cusd-and-teth">Deployments</a></p></div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="k">Governance &amp; value flow</div>
+    <h3>TAC holders govern; the protocol does not sell fees</h3>
+    <p class="small muted" style="max-width:95ch">Holders vote on proposals carried out by the ops multisig, either privately by proving a Bitcoin or Tacit-chain TAC balance tier, or in the open with an Ethereum wallet's exact ERC-20 balance at a snapshot. TAC collected as relay fees is never sold; a tenth of relay fee income funds <span class="mono">TacBuyback</span>, which buys TAC on the open market for the protocol reserve. Holding TAC also boosts points and lowers the dapp's private exit fee. <a class="src" href="https://github.com/src-company/tacit/blob/main/docs/TAC.md">docs/TAC.md</a></p>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="limits" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">07 / 07</div>
+    <div>
+      <h2>What you trust — and what is still hard</h2>
+      <p class="sec-sub">A useful explainer has to say where the guarantees stop. Tacit is unusually explicit about this; the page should be too.</p>
+    </div>
+  </div>
+
+  <div class="grid g2" style="align-items:start">
+    <div>
+      <table class="tbl">
+        <thead><tr><th>For</th><th>You rely on</th><th>Not on</th></tr></thead>
+        <tbody>
+          <tr><td>Your funds</td><td><b>Proofs and immutable contract code</b></td><td class="no">The leader, provers or a custodian</td></tr>
+          <tr><td>Staying live</td><td><b>Any leader; anyone after 10 min</b></td><td class="no">A single operator</td></tr>
+          <tr><td>Your data</td><td><b>Ethereum, which stores block data</b></td><td class="no">A hosted indexer or explorer</td></tr>
+          <tr><td>Your privacy</td><td><b>Your own device making the proof</b></td><td class="no">The leader or the prover</td></tr>
+          <tr><td>Soundness</td><td><b>SP1, Groth16, ceremonies</b></td><td class="no">A trusted setup for the transparent stack</td></tr>
+          <tr><td>cUSD / cBTC</td><td><b>Price feeds and wstETH escrow</b></td><td class="no">An unsecured Bitcoin peg</td></tr>
+        </tbody>
+      </table>
+      <p class="tiny muted" style="margin-top:8px">Table condensed from SPEC §11 and the Tacit chain docs. The ops multisig is bounded by on-chain rules and a one-hour delay for a two-signature call; all five owners can execute immediately. It is not an upgrade key over the pool. <a class="src" href="https://github.com/src-company/tacit/blob/main/SPEC.md#72-governed-periphery">§7.2</a></p>
+    </div>
+
+    <div>
+      <div class="limit"><span class="i">01</span><div><h3>Public edges can link you</h3><p>Shield and withdraw amounts and destinations are public. Identical amounts in quick succession are linkable. Tacit's own docs recommend waiting and using different amounts.</p></div></div>
+      <div class="limit"><span class="i">02</span><div><h3>The prover sees the witness</h3><p>Proving locally avoids handing the witness to anyone. Batch proving and prover-blind swaps narrow what the prover learns, but the batcher still sees trade sizes in a blind batch.</p></div></div>
+      <div class="limit"><span class="i">03</span><div><h3>cBTC is economically secured — for now</h3><p>Until Bitcoin covenants can enforce redemption, cBTC relies on 1.5× wstETH escrow, a price feed and the CollateralEngine. The covenant slots are reserved, not active.</p></div></div>
+      <div class="limit"><span class="i">04</span><div><h3>Governed periphery, immutable core</h3><p>The pool, guests and their keys cannot be changed. The CollateralEngine and FarmManager are governed by a 2-of-5 ops multisig: two signatures execute after a one-hour delay, all five immediately. Those are real trust assumptions.</p></div></div>
+      <div class="limit"><span class="i">05</span><div><h3>Liveness is a separate question</h3><p>Proofs come from public data, so anyone can run them. If nobody proves, reflected state pauses rather than going wrong; Ethereum-side exits still work with your own proof.</p></div></div>
+      <div class="limit"><span class="i">06</span><div><h3>Upgrades are new pools, not proxies</h3><p>Capability arrives as a successor pool that users opt into by exiting and re-entering. A retired pool keeps every exit open. That is safer, but it is not a seamless upgrade.</p></div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="k">The one-sentence summary</div>
+    <p class="lead" style="margin:0"><strong>Tacit makes Bitcoin assets confidential and gives them a private execution venue on Ethereum, using proofs instead of custodians — while keeping the public edges, market state and trust assumptions visible enough to audit.</strong></p>
+  </div>
+</section>
+
+<!-- sources -->
+<section id="sources" class="wrap">
+  <div class="sec-head">
+    <div class="sec-num">SOURCES</div>
+    <div>
+      <h2>Primary sources &amp; verification</h2>
+      <p class="sec-sub">Claims on this page are attributed to Tacit's own normative spec, deployment manifest and docs. Read them directly; this page is a map, not an authority.</p>
+    </div>
+  </div>
+
+  <div class="sources">
+    <div class="srow"><span class="id">S1</span><div><a href="https://github.com/src-company/tacit/blob/main/SPEC.md">SPEC.md — the normative protocol</a><p>Three layers, envelopes, notes, settlement, reflection, TAC and limits.</p><span class="u">github.com/src-company/tacit/blob/main/SPEC.md</span></div></div>
+    <div class="srow"><span class="id">S2</span><div><a href="https://github.com/src-company/tacit">src-company/tacit — source repository</a><p>dapp, contracts, SP1 guests, indexer, leader, tests and audits.</p><span class="u">github.com/src-company/tacit</span></div></div>
+    <div class="srow"><span class="id">S3</span><div><a href="https://tacit.finance/tacit-v1.pdf">Tacit whitepaper (PDF)</a><p>Design rationale and the longer argument. Markdown source in the repo.</p><span class="u">tacit.finance/tacit-v1.pdf</span></div></div>
+    <div class="srow"><span class="id">S4</span><div><a href="https://github.com/src-company/tacit/blob/main/docs/DEPLOYMENTS.md">DEPLOYMENTS.md — addresses &amp; verifying keys</a><p>Mainnet contracts, TAC genesis, cBTC/cUSD, the Bitcoin-native AMM.</p><span class="u">github.com/src-company/tacit/blob/main/docs/DEPLOYMENTS.md</span></div></div>
+    <div class="srow"><span class="id">S5</span><div><a href="https://github.com/src-company/tacit/blob/main/docs/TACIT-BLOCKS.md">TACIT-BLOCKS.md — the chain spec</a><p>Notes, shares, seats, slots, forced inclusion and block commitments.</p><span class="u">github.com/src-company/tacit/blob/main/docs/TACIT-BLOCKS.md</span></div></div>
+    <div class="srow"><span class="id">S6</span><div><a href="https://tacit.finance/docs/chain/">tacit.finance/docs/chain — the chain in plain language</a><p>Public/hidden table, fees, failure modes and the forced queue.</p><span class="u">tacit.finance/docs/chain/</span></div></div>
+    <div class="srow"><span class="id">S7</span><div><a href="https://github.com/src-company/tacit/blob/main/docs/VERIFY-LIVE.md">VERIFY-LIVE.md — check it yourself</a><p><span class="mono">node tools/verify-live.mjs</span> checks the live deployment against the repo.</p><span class="u">github.com/src-company/tacit/blob/main/docs/VERIFY-LIVE.md</span></div></div>
+    <div class="srow"><span class="id">S8</span><div><a href="https://tacit.finance">tacit.finance — the app</a><p>Portfolio, trade, DeFi, pay, bridge, borrow and rewards.</p><span class="u">tacit.finance</span></div></div>
+    <div class="srow"><span class="id">S9</span><div><a href="https://etherscan.io/address/0x000000000Ed1eabD231Be41d93b719056F7febFC">ConfidentialPool on Etherscan</a><p>Immutable pool contract, live since 2026-09-18 (deploy block 25,998,736).</p><span class="u">etherscan.io/address/0x000000000Ed1eabD231Be41d93b719056F7febFC</span></div></div>
+    <div class="srow"><span class="id">S10</span><div><a href="https://etherscan.io/address/0x00000000000A9147fFd8d41D152d730cA5F84E6c">TacitBlocks on Etherscan</a><p>The rollup contract that verifies each block's Groth16 proof.</p><span class="u">etherscan.io/address/0x00000000000A9147fFd8d41D152d730cA5F84E6c</span></div></div>
+    <div class="srow"><span class="id">S11</span><div><a href="https://github.com/src-company/tacit/blob/main/docs/AMM.md">docs/AMM.md — how the pools trade</a><p>Public and private swaps and liquidity on one set of reserves.</p><span class="u">github.com/src-company/tacit/blob/main/docs/AMM.md</span></div></div>
+    <div class="srow"><span class="id">S12</span><div><a href="https://github.com/src-company/tacit/blob/main/SECURITY.md">SECURITY.md &amp; audit history</a><p>Reporting, bug bounty and the agentic review that gated the v1 deploy.</p><span class="u">github.com/src-company/tacit/blob/main/SECURITY.md</span></div></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="k">How this page was built</div>
+    <p class="small muted" style="margin:0">Sources were read on 2–3 December 2026. Priority: SPEC.md (normative), then DEPLOYMENTS.md and TACIT-BLOCKS.md, then the README and tacit.finance. Where a number could drift (TVL, user counts, points), it is omitted rather than guessed. Addresses and links are the primary ones published by the project. The architecture diagram is a simplified proof-relation diagram; it is not a contract call graph. This is an independent explainer, not an official Tacit publication.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="brand"><svg viewBox="0 0 64 64" width="20" height="20" aria-hidden="true" style="vertical-align:-4px;margin-right:8px"><rect width="64" height="64" rx="14" fill="none" stroke="#2e3843"/><path d="M16 20h32M32 20v26" stroke="#6ee7b7" stroke-width="6" stroke-linecap="round"/></svg>tacit<b>.</b>one</div>
+        <p class="small" style="max-width:34ch">A one-page field guide to confidential assets on Bitcoin, the Ethereum pool, zero-knowledge reflection and the Tacit chain.</p>
+      </div>
+      <div>
+        <h4>Primary</h4>
+        <a href="https://tacit.finance">tacit.finance</a>
+        <a href="https://github.com/src-company/tacit">GitHub source</a>
+        <a href="https://github.com/src-company/tacit/blob/main/SPEC.md">SPEC.md</a>
+        <a href="https://tacit.finance/tacit-v1.pdf">Whitepaper</a>
+      </div>
+      <div>
+        <h4>This page</h4>
+        <a href="https://poidh.xyz/base/bounty/1578">POIDH bounty #1578</a>
+        <a href="og.png">Open Graph image (1200×630)</a>
+        <a href="#sources">All sources</a>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+    <div class="legal">
+      Built for POIDH bounty #1578 (on-chain id 592): “Build the Definitive One-Page Tacit Explainer.” Open-source under the MIT licence; the source repository is linked from the submission. Tacit and its marks belong to their respective owners. This page is an independent explainer and is not affiliated with or endorsed by the Tacit team. No claim on this page should be read as financial advice. Verify contract addresses and live state at the primary sources above.
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var bar=document.getElementById('bar');
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?(h.scrollTop/max)*100:0)+'%';
+  }
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          var i=secs.indexOf(e.target);
+          links.forEach(function(a,j){a.classList.toggle('on',j===i);});
+        }
+      });
+    },{rootMargin:'-40% 0px -50% 0px'});
+    secs.forEach(function(s){if(s)io.observe(s);});
+  }
+
+  document.querySelectorAll('.copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var el=document.getElementById(b.getAttribute('data-copy'));
+      var t=el?el.textContent.trim():'';
+      function done(){b.textContent='copied';b.classList.add('ok');setTimeout(function(){b.textContent='copy';b.classList.remove('ok');},1400);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(function(){fallback();});}
+      else{fallback();}
+      function fallback(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);}
+    });
+  });
+
+  var grid=document.getElementById('privacyGrid');
+  var all=document.getElementById('lensAll'), obs=document.getElementById('lensObs');
+  function lens(mode){
+    var isObs=mode==='obs';
+    grid.classList.toggle('observer',isObs);
+    all.setAttribute('aria-pressed',String(!isObs));
+    obs.setAttribute('aria-pressed',String(isObs));
+  }
+  all.addEventListener('click',function(){lens('all');});
+  obs.addEventListener('click',function(){lens('obs');});
+})();
+</script>
+</body>
+</html>
