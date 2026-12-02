@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1200px;height:630px;overflow:hidden}
+  body{
+    background:
+      radial-gradient(700px 420px at 8% -10%,rgba(110,231,183,.14),transparent 60%),
+      radial-gradient(700px 460px at 96% 10%,rgba(179,168,255,.13),transparent 62%),
+      #0a0c0f;
+    color:#ece9e1;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding:58px 64px;display:flex;flex-direction:column;position:relative;
+  }
+  .grid{position:absolute;inset:0;background-image:linear-gradient(#1a2129 1px,transparent 1px),linear-gradient(90deg,#1a2129 1px,transparent 1px);background-size:40px 40px;opacity:.35;mask-image:linear-gradient(180deg,#000,transparent 78%)}
+  .top{display:flex;align-items:center;gap:14px;position:relative;z-index:2}
+  .mark{width:44px;height:44px;border:1px solid #2e3843;border-radius:11px;display:flex;align-items:center;justify-content:center}
+  .mark svg{width:26px;height:26px}
+  .brand{font-family:ui-monospace,Menlo,monospace;font-size:17px;letter-spacing:.16em;text-transform:uppercase}
+  .brand b{color:#6ee7b7;font-weight:600}
+  .badge{margin-left:auto;font-family:ui-monospace,Menlo,monospace;font-size:14px;letter-spacing:.06em;color:#f5b45c;border:1px solid #5c4526;background:rgba(245,180,92,.07);padding:9px 15px;border-radius:999px}
+  .eyebrow{margin-top:52px;font-family:ui-monospace,Menlo,monospace;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#6ee7b7;display:flex;align-items:center;gap:14px;position:relative;z-index:2}
+  .eyebrow:before{content:"";width:44px;height:1px;background:#6ee7b7}
+  h1{font-family:ui-serif,Georgia,"Times New Roman",serif;font-weight:400;font-size:88px;line-height:.94;letter-spacing:-.04em;margin-top:20px;position:relative;z-index:2}
+  h1 em{font-style:italic;color:#6ee7b7}
+  .sub{font-size:23px;line-height:1.42;color:#98a2ad;max-width:930px;margin-top:22px;position:relative;z-index:2}
+  .sub strong{color:#ece9e1;font-weight:500}
+  .bottom{margin-top:auto;display:flex;align-items:flex-end;gap:14px;position:relative;z-index:2}
+  .chip{border:1px solid #232b34;background:rgba(17,22,28,.82);border-radius:10px;padding:13px 18px;min-width:150px}
+  .chip b{display:block;font-family:ui-serif,Georgia,serif;font-weight:400;font-size:26px;letter-spacing:-.02em}
+  .chip span{display:block;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#6b7580;margin-top:4px}
+  .chip:nth-child(1) b{color:#6ee7b7}.chip:nth-child(2) b{color:#f5b45c}.chip:nth-child(3) b{color:#b3a8ff}
+  .rule{width:1px;align-self:stretch;background:#232b34;margin:0 6px}
+  .note{font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.6;color:#6b7580;letter-spacing:.04em;margin-left:auto;text-align:right;max-width:330px}
+  .note b{color:#98a2ad;font-weight:500}
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="top">
+    <div class="mark"><svg viewBox="0 0 64 64"><path d="M16 20h32M32 20v26" stroke="#6ee7b7" stroke-width="6" stroke-linecap="round"/></svg></div>
+    <div class="brand">tacit<b>.</b>one</div>
+    <div class="badge">POIDH #1578 · on-chain 592</div>
+  </div>
+  <div class="eyebrow">Confidential assets on Bitcoin · proven on Ethereum</div>
+  <h1>Private money,<br><em>proven</em> in public.</h1>
+  <p class="sub"><strong>Taproot envelopes on Bitcoin. Pedersen commitments. SP1 reflection with no bridge signers. An immutable pool on Ethereum. A zk-rollup for private TAC.</strong> One page, every claim linked to its source.</p>
+  <div class="bottom">
+    <div class="chip"><b>3 ledgers</b><span>one commitment</span></div>
+    <div class="chip"><b>0 signers</b><span>on the bridge</span></div>
+    <div class="chip"><b>21M TAC</b><span>fixed on Bitcoin</span></div>
+    <div class="rule"></div>
+    <div class="note"><b>Tacit in one page</b><br>Bitcoin metaprotocol · Ethereum pool<br>zero-knowledge reflection · Tacit chain</div>
+  </div>
+</body>
+</html>
